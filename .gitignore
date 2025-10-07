@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+*.cover
+
+# Build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Runtime Data
+data/logs/*.log
+data/logs/*.txt
+data/config.json.backup
+data/alarms.json.backup
+
+# Temporary Files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Kivy
+.kivy/
+
+# PyInstaller
+*.spec
+
+# Local Development
+.env
+.env.local
+*.local
+
+# Audio files (keep structure, ignore content)
+data/audio/custom/*
+!data/audio/custom/.gitkeep

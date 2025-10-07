@@ -1,0 +1,622 @@
+openapi: 3.0.3
+info:
+  title: AlarmClock Embedded Edition API
+  version: 1.0.0
+  description: |
+    Web 控制面板 REST API 與 WebSocket 即時同步介面。
+    所有端點僅限本地區網訪問（192.168.x.x, 10.x.x.x）。
+    可選配 HTTP Basic Auth 認證。
+
+servers:
+  - url: http://{device_ip}:8080/api/v1
+    description: 鬧鐘裝置本地伺服器
+    variables:
+      device_ip:
+        default: "192.168.1.100"
+        description: 裝置在區網內的 IP 地址
+
+tags:
+  - name: alarms
+    description: 鬧鐘管理
+  - name: system
+    description: 系統設定與狀態
+  - name: audio
+    description: 音效管理
+
+paths:
+  # ==================== Alarms ====================
+
+  /alarms:
+    get:
+      summary: 取得所有鬧鐘列表
+      tags: [alarms]
+      responses:
+        '200':
+          description: 成功取得鬧鐘列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alarms:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alarm'
+              example:
+                alarms:
+                  - id: "550e8400-e29b-41d4-a716-446655440000"
+                    time: "07:00"
+                    repeat: "weekday"
+                    enabled: true
+                    sound_path: "default/bell.mp3"
+                    game_type: "tap_target"
+                    volume: 80
+                    label: "工作日鬧鐘"
+
+    post:
+      summary: 新增鬧鐘
+      tags: [alarms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlarmCreate'
+      responses:
+        '201':
+          description: 鬧鐘建立成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alarm'
+        '400':
+          description: 請求參數錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /alarms/{alarm_id}:
+    get:
+      summary: 取得單一鬧鐘詳情
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 成功取得鬧鐘
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alarm'
+        '404':
+          description: 鬧鐘不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      summary: 更新鬧鐘（部分欄位）
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlarmUpdate'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alarm'
+        '400':
+          description: 請求參數錯誤
+        '404':
+          description: 鬧鐘不存在
+
+    delete:
+      summary: 刪除鬧鐘
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 刪除成功
+        '404':
+          description: 鬧鐘不存在
+
+  /alarms/{alarm_id}/toggle:
+    post:
+      summary: 切換鬧鐘啟用/停用狀態
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 切換成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled:
+                    type: boolean
+                    example: false
+
+  /alarms/{alarm_id}/snooze:
+    post:
+      summary: 觸發鬧鐘貪睡（僅當鬧鐘正在響時）
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 貪睡成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  next_trigger_time:
+                    type: string
+                    format: date-time
+                    example: "2025-10-07T07:05:00Z"
+        '409':
+          description: 鬧鐘目前未在響鈴狀態
+
+  /alarms/{alarm_id}/dismiss:
+    post:
+      summary: 關閉鬧鐘（遊戲完成後）
+      tags: [alarms]
+      parameters:
+        - name: alarm_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 關閉成功
+        '409':
+          description: 遊戲尚未完成
+
+  # ==================== System ====================
+
+  /system/status:
+    get:
+      summary: 取得系統狀態
+      tags: [system]
+      responses:
+        '200':
+          description: 系統狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+
+  /system/config:
+    get:
+      summary: 取得系統設定
+      tags: [system]
+      responses:
+        '200':
+          description: 系統設定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemConfig'
+
+    patch:
+      summary: 更新系統設定
+      tags: [system]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemConfigUpdate'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemConfig'
+
+  /system/time/sync:
+    post:
+      summary: 手動觸發 NTP 時間同步
+      tags: [system]
+      responses:
+        '200':
+          description: 同步成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  synced_time:
+                    type: string
+                    format: date-time
+                  offset_seconds:
+                    type: number
+                    description: 與 NTP 時間的偏移量（秒）
+
+  # ==================== Audio ====================
+
+  /audio/files:
+    get:
+      summary: 取得所有音效檔列表
+      tags: [audio]
+      responses:
+        '200':
+          description: 音效檔列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  files:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AudioFile'
+
+    post:
+      summary: 上傳自訂音效檔
+      tags: [audio]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 音效檔（mp3, wav, ogg）
+      responses:
+        '201':
+          description: 上傳成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioFile'
+        '400':
+          description: 檔案格式不支援或超過大小限制
+        '507':
+          description: 儲存空間不足（總容量 > 100MB）
+
+  /audio/files/{file_id}:
+    delete:
+      summary: 刪除自訂音效檔
+      tags: [audio]
+      parameters:
+        - name: file_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: 刪除成功
+        '403':
+          description: 預設音效無法刪除
+        '404':
+          description: 檔案不存在
+
+  /audio/preview/{file_id}:
+    post:
+      summary: 預覽播放音效檔（5 秒）
+      tags: [audio]
+      parameters:
+        - name: file_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 開始播放預覽
+        '404':
+          description: 檔案不存在
+
+# ==================== Components ====================
+
+components:
+  schemas:
+    Alarm:
+      type: object
+      required:
+        - id
+        - time
+        - repeat
+        - enabled
+        - sound_path
+        - game_type
+        - volume
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        time:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          example: "07:00"
+          description: 鬧鐘時間（HH:MM 24 小時制）
+        repeat:
+          type: string
+          enum: [once, daily, weekday, weekend, custom]
+          example: "weekday"
+        enabled:
+          type: boolean
+          example: true
+        sound_path:
+          type: string
+          example: "default/bell.mp3"
+        game_type:
+          type: string
+          enum: [tap_target, drag_task, math_puzzle]
+          example: "tap_target"
+        volume:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 80
+        label:
+          type: string
+          maxLength: 50
+          example: "工作日鬧鐘"
+        custom_days:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          example: [1, 2, 3, 4, 5]
+          description: 自訂重複日（0=週日, 1=週一...）
+        snooze_duration:
+          type: integer
+          minimum: 1
+          maximum: 30
+          example: 5
+        created_at:
+          type: string
+          format: date-time
+        last_triggered:
+          type: string
+          format: date-time
+          nullable: true
+
+    AlarmCreate:
+      type: object
+      required:
+        - time
+        - repeat
+      properties:
+        time:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        repeat:
+          type: string
+          enum: [once, daily, weekday, weekend, custom]
+        enabled:
+          type: boolean
+          default: true
+        sound_path:
+          type: string
+          default: "default/bell.mp3"
+        game_type:
+          type: string
+          enum: [tap_target, drag_task, math_puzzle]
+          default: "tap_target"
+        volume:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 80
+        label:
+          type: string
+          maxLength: 50
+        custom_days:
+          type: array
+          items:
+            type: integer
+        snooze_duration:
+          type: integer
+          default: 5
+
+    AlarmUpdate:
+      type: object
+      description: 所有欄位皆可選,僅更新提供的欄位
+      properties:
+        time:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+        repeat:
+          type: string
+          enum: [once, daily, weekday, weekend, custom]
+        enabled:
+          type: boolean
+        sound_path:
+          type: string
+        game_type:
+          type: string
+          enum: [tap_target, drag_task, math_puzzle]
+        volume:
+          type: integer
+        label:
+          type: string
+        custom_days:
+          type: array
+          items:
+            type: integer
+        snooze_duration:
+          type: integer
+
+    AudioFile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+          example: "morning_bell.mp3"
+        path:
+          type: string
+          example: "default/morning_bell.mp3"
+        size_bytes:
+          type: integer
+          example: 2457600
+        format:
+          type: string
+          enum: [mp3, wav, ogg]
+        duration_seconds:
+          type: number
+          format: float
+          example: 120.5
+        is_default:
+          type: boolean
+          example: true
+        uploaded_at:
+          type: string
+          format: date-time
+
+    SystemConfig:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "1.0"
+        theme:
+          type: string
+          enum: [light, dark, auto]
+        brightness:
+          type: integer
+          minimum: 10
+          maximum: 100
+        default_volume:
+          type: integer
+          minimum: 1
+          maximum: 100
+        ntp_server:
+          type: string
+          example: "pool.ntp.org"
+        ntp_enabled:
+          type: boolean
+        web_port:
+          type: integer
+          minimum: 1024
+          maximum: 65535
+        web_auth_enabled:
+          type: boolean
+        log_level:
+          type: string
+          enum: [DEBUG, INFO, WARNING, ERROR]
+
+    SystemConfigUpdate:
+      type: object
+      description: 部分欄位更新
+      properties:
+        theme:
+          type: string
+          enum: [light, dark, auto]
+        brightness:
+          type: integer
+        default_volume:
+          type: integer
+        ntp_enabled:
+          type: boolean
+        web_auth_enabled:
+          type: boolean
+        log_level:
+          type: string
+
+    SystemStatus:
+      type: object
+      properties:
+        network_connected:
+          type: boolean
+        ntp_last_sync:
+          type: string
+          format: date-time
+        ntp_sync_success:
+          type: boolean
+        current_time:
+          type: string
+          format: date-time
+        next_alarm:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: string
+            time:
+              type: string
+            label:
+              type: string
+        alarm_triggering:
+          type: boolean
+        web_clients_count:
+          type: integer
+        audio_device:
+          type: string
+          example: "USB Audio Device"
+        system_uptime_seconds:
+          type: integer
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Invalid request parameters"
+        details:
+          type: object
+          nullable: true
+
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: 可選的 HTTP Basic Auth（需在系統設定中啟用）
+
+security:
+  - basicAuth: []
