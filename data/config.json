@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "theme": "auto",
+  "brightness": 80,
+  "default_volume": 70,
+  "ntp_enabled": true,
+  "ntp_server": "pool.ntp.org",
+  "ntp_interval": 86400,
+  "web_port": 8080,
+  "web_auth_enabled": false,
+  "web_password": null,
+  "max_concurrent_web_clients": 5,
+  "audio_fade_in_duration": 60,
+  "audio_start_volume": 10,
+  "log_level": "INFO",
+  "log_max_size_mb": 10,
+  "log_backup_count": 3
+}

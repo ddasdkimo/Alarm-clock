@@ -1,0 +1,22 @@
+{
+  "alarms": [
+    {
+      "id": "4dafa05d-b268-489b-b11b-691cfa69df31",
+      "time": "15:45",
+      "repeat": "once",
+      "enabled": true,
+      "label": "鬧鐘",
+      "sound_path": "default/bell.mp3",
+      "volume": 70,
+      "game": {
+        "type": "tap_target",
+        "difficulty": "medium",
+        "config": {}
+      },
+      "custom_days": null,
+      "snooze_duration": 5,
+      "created_at": "2025-10-07 15:41:05.900491",
+      "updated_at": "2025-10-07 15:41:05.900504"
+    }
+  ]
+}

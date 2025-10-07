@@ -24,16 +24,16 @@ description: "AlarmClock Embedded Edition 開發任務列表"
 
 **Purpose**: 專案初始化與基礎結構建立
 
-- [ ] T001 [P] [Setup] 建立專案目錄結構（src/ui, src/alarm, src/audio, src/game, src/web, src/config, src/utils）
-- [ ] T002 [P] [Setup] 建立測試目錄結構（tests/unit, tests/integration, tests/contract, tests/fixtures）
-- [ ] T003 [P] [Setup] 建立資料目錄結構（data/audio/default, data/audio/custom, data/logs）
-- [ ] T004 [P] [Setup] 建立資源目錄結構（assets/fonts, assets/icons, assets/sounds）
-- [ ] T005 [Setup] 初始化 Python 專案（pyproject.toml 或 setup.py，指定 Python 3.11+）
-- [ ] T006 [Setup] 建立 requirements.txt（包含 Kivy 2.3+, FastAPI 0.104+, pygame 2.5+, pydantic, ntplib, qrcode, pytest）
-- [ ] T007 [P] [Setup] 建立 .gitignore（排除 venv/, __pycache__/, data/logs/, *.pyc）
-- [ ] T008 [P] [Setup] 建立 README.md（專案說明、安裝指令、執行方式）
-- [ ] T009 [P] [Setup] 準備預設音效檔（至少 3 個 mp3/wav 放入 assets/sounds/）
-- [ ] T010 [P] [Setup] 建立預設字型檔（大字體時鐘顯示用,放入 assets/fonts/）
+- [X] T001 [P] [Setup] 建立專案目錄結構（src/ui, src/alarm, src/audio, src/game, src/web, src/config, src/utils）
+- [X] T002 [P] [Setup] 建立測試目錄結構（tests/unit, tests/integration, tests/contract, tests/fixtures）
+- [X] T003 [P] [Setup] 建立資料目錄結構（data/audio/default, data/audio/custom, data/logs）
+- [X] T004 [P] [Setup] 建立資源目錄結構（assets/fonts, assets/icons, assets/sounds）
+- [X] T005 [Setup] 初始化 Python 專案（pyproject.toml 或 setup.py，指定 Python 3.11+）
+- [X] T006 [Setup] 建立 requirements.txt（包含 Kivy 2.3+, FastAPI 0.104+, pygame 2.5+, pydantic, ntplib, qrcode, pytest）
+- [X] T007 [P] [Setup] 建立 .gitignore（排除 venv/, __pycache__/, data/logs/, *.pyc）
+- [X] T008 [P] [Setup] 建立 README.md（專案說明、安裝指令、執行方式）
+- [X] T009 [P] [Setup] 準備預設音效檔（至少 3 個 mp3/wav 放入 assets/sounds/）
+- [X] T010 [P] [Setup] 建立預設字型檔（大字體時鐘顯示用,放入 assets/fonts/）
 
 ---
 
@@ -43,15 +43,15 @@ description: "AlarmClock Embedded Edition 開發任務列表"
 
 **⚠️ CRITICAL**: 此階段完成前,所有使用者情境無法開始
 
-- [ ] T011 [P] [Found] 實作 Config Manager 基礎類別（src/config/manager.py）- 讀寫 JSON 檔案、atomic write
-- [ ] T012 [P] [Found] 實作 Pydantic 資料模型（src/config/models.py）- Alarm, SystemConfig, AudioFile, WakeGame, SyncState
-- [ ] T013 [Found] 實作 Config Validator（src/config/validator.py）- 驗證設定檔格式與資料完整性
-- [ ] T014 [P] [Found] 建立預設 config.json 模板（data/config.json）- SystemConfig 預設值
-- [ ] T015 [P] [Found] 建立預設 alarms.json 模板（data/alarms.json）- 空陣列或範例鬧鐘
-- [ ] T016 [P] [Found] 實作 Logger 模組（src/utils/logger.py）- RotatingFileHandler, 格式化, 輸出至 data/logs/
-- [ ] T017 [Found] 建立應用程式主入口（src/main.py）- 啟動 Kivy UI 與 FastAPI 伺服器的協調邏輯
-- [ ] T018 [P] [Found] 實作錯誤處理基礎類別（src/utils/exceptions.py）- 自訂 Exception 類別
-- [ ] T019 [P] [Found] 建立測試固件（tests/fixtures/）- 模擬設定檔、音效檔、測試資料
+- [X] T011 [P] [Found] 實作 Config Manager 基礎類別（src/config/manager.py）- 讀寫 JSON 檔案、atomic write
+- [X] T012 [P] [Found] 實作 Pydantic 資料模型（src/config/models.py）- Alarm, SystemConfig, AudioFile, WakeGame, SyncState
+- [X] T013 [Found] 實作 Config Validator（src/config/validator.py）- 驗證設定檔格式與資料完整性
+- [X] T014 [P] [Found] 建立預設 config.json 模板（data/config.json）- SystemConfig 預設值
+- [X] T015 [P] [Found] 建立預設 alarms.json 模板（data/alarms.json）- 空陣列或範例鬧鐘
+- [X] T016 [P] [Found] 實作 Logger 模組（src/utils/logger.py）- RotatingFileHandler, 格式化, 輸出至 data/logs/
+- [X] T017 [Found] 建立應用程式主入口（src/main.py）- 啟動 Kivy UI 與 FastAPI 伺服器的協調邏輯
+- [X] T018 [P] [Found] 實作錯誤處理基礎類別（src/utils/exceptions.py）- 自訂 Exception 類別
+- [X] T019 [P] [Found] 建立測試固件（tests/fixtures/）- 模擬設定檔、音效檔、測試資料
 
 **Checkpoint**: 基礎設施完成 - 使用者情境開發可開始（可平行進行）
 
@@ -65,13 +65,13 @@ description: "AlarmClock Embedded Edition 開發任務列表"
 
 ### Implementation for User Story 1
 
-- [ ] T020 [P] [US1] 實作 Kivy 主時鐘畫面（src/ui/screens/clock_screen.py）- 顯示時間、日期、下一個鬧鐘時間
-- [ ] T021 [P] [US1] 實作時間顯示 Widget（src/ui/widgets/clock_widget.py）- 大字體（≥180pt）、自動更新每秒
-- [ ] T022 [US1] 實作 Clock.schedule_interval 時間更新邏輯（整合到 clock_screen.py）
-- [ ] T023 [P] [US1] 實作日夜主題切換邏輯（src/ui/themes/theme_manager.py）- auto/light/dark 模式
-- [ ] T024 [P] [US1] 實作鬧鐘列表畫面（src/ui/screens/alarm_list_screen.py）- 顯示所有鬧鐘、新增按鈕
-- [ ] T025 [P] [US1] 實作鬧鐘設定畫面（src/ui/screens/alarm_edit_screen.py）- 時間選擇、重複模式、啟用/停用
-- [ ] T026 [US1] 實作觸控手勢處理（整合到 alarm_list_screen.py）- 點擊進入編輯、滑動刪除
+- [X] T020 [P] [US1] 實作 Kivy 主時鐘畫面（src/ui/screens/clock_screen.py）- 顯示時間、日期、下一個鬧鐘時間
+- [X] T021 [P] [US1] 實作時間顯示 Widget（src/ui/widgets/clock_widget.py）- 大字體（≥180pt）、自動更新每秒
+- [X] T022 [US1] 實作 Clock.schedule_interval 時間更新邏輯（整合到 clock_screen.py）
+- [X] T023 [P] [US1] 實作日夜主題切換邏輯（src/ui/themes/theme_manager.py）- auto/light/dark 模式
+- [X] T024 [P] [US1] 實作鬧鐘列表畫面（src/ui/screens/alarm_list_screen.py）- 顯示所有鬧鐘、新增按鈕
+- [X] T025 [P] [US1] 實作鬧鐘設定畫面（src/ui/screens/alarm_edit_screen.py）- 時間選擇、重複模式、啟用/停用
+- [X] T026 [US1] 實作觸控手勢處理（整合到 alarm_list_screen.py）- 點擊進入編輯、滑動刪除
 - [ ] T027 [US1] 實作 Alarm Scheduler 基礎邏輯（src/alarm/scheduler.py）- asyncio 監控鬧鐘時間匹配
 - [ ] T028 [US1] 實作鬧鐘 CRUD 服務層（src/alarm/alarm_service.py）- 新增、讀取、更新、刪除鬧鐘
 - [ ] T029 [US1] 整合 Config Manager 與 Alarm Service（將鬧鐘儲存至 alarms.json）
